@@ -125,6 +125,8 @@ struct EditorCommands: Commands {
                 model.mode = model.mode == .library ? .edit : .library
             }
             .keyboardShortcut("l")
+            Button("AI Studio") { model.mode = .ai }
+                .keyboardShortcut("g", modifiers: [.command, .option])
             Button("Previous Photo") { model.stepPhoto(-1) }
                 .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
             Button("Next Photo") { model.stepPhoto(1) }

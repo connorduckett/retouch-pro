@@ -102,6 +102,8 @@ enum KeyboardShortcuts {
 
         let model = EditorModel.shared
         let library = Library.shared
+        // AI Studio is mostly typing; leave its keys alone.
+        if model.mode == .ai { return false }
         let flags = event.modifierFlags.intersection([.command, .shift, .option, .control])
         let key = (event.charactersIgnoringModifiers ?? "").lowercased()
 

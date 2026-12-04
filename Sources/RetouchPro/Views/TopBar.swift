@@ -9,11 +9,12 @@ struct TopBar: View {
             Picker("", selection: $model.mode) {
                 Label("Library", systemImage: "photo.on.rectangle.angled").tag(EditorModel.Mode.library)
                 Label("Edit", systemImage: "slider.horizontal.3").tag(EditorModel.Mode.edit)
+                Label("AI Studio", systemImage: "sparkles").tag(EditorModel.Mode.ai)
             }
             .pickerStyle(.segmented)
             .labelsHidden()
             .fixedSize()
-            .help("Switch between your photo library (⌘L) and the editor (⌘E is Export)")
+            .help("Switch between your photo library (⌘L), the editor, and AI Studio (create, edit and try on with AI)")
 
             Button {
                 model.presentOpenPanel()
