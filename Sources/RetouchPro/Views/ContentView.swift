@@ -16,8 +16,6 @@ struct ContentView: View {
             Rectangle().fill(Color.rpMist).frame(height: 1)
             if model.mode == .library {
                 LibraryView()
-            } else if model.mode == .ai {
-                AIStudioView()
             } else {
             HStack(spacing: 0) {
                 ToolRail()
@@ -46,8 +44,7 @@ struct ContentView: View {
         }
         .background(Color.rpPaper)
         .onDrop(of: DropHandler.acceptedTypes, isTargeted: $dropTargeted) { providers in
-            if model.mode == .ai { return false }   // AI Studio has its own drop areas
-            return DropHandler.handleAll(providers) { urls in
+            DropHandler.handleAll(providers) { urls in
                 if urls.isEmpty { model.loadError = "The dropped item couldn't be opened." }
                 else { model.openFiles(urls) }
             }

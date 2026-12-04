@@ -95,7 +95,7 @@ final class EditorModel: ObservableObject {
 
     // MARK: Library integration
 
-    enum Mode { case library, edit, ai }
+    enum Mode { case library, edit }
     @Published var mode: Mode = Library.shared.photos.isEmpty ? .edit : .library
     /// The library photo being edited (edits are saved to it automatically).
     @Published private(set) var currentPhotoID: UUID?

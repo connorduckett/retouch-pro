@@ -38,7 +38,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.confirmDiscard) private var confirmDiscard = true
     @AppStorage(SettingsKey.advanceAfterFlag) private var advanceAfterFlag = false
 
-    @AppStorage("settingsTab") private var tab = 0
+    @State private var tab = 0
 
     var body: some View {
         VStack(spacing: 0) {
@@ -47,7 +47,6 @@ struct SettingsView: View {
                 tabButton(1, "Editing", "slider.horizontal.3")
                 tabButton(2, "Export", "square.and.arrow.up")
                 tabButton(3, "Updates", "arrow.down.circle")
-                tabButton(4, "AI", "sparkles")
             }
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity)
@@ -59,7 +58,6 @@ struct SettingsView: View {
                 case 0: general
                 case 1: editing
                 case 2: export
-                case 4: AISettingsView()
                 default: UpdatesSettings()
                 }
                 Spacer(minLength: 0)
@@ -293,81 +291,5 @@ struct UpdatesSettings: View {
                 Text("Installing — Retouch Pro will restart…").font(.system(size: 12)).foregroundColor(.rpInk)
             }
         }
-    }
-}
-
-/// Settings ▸ AI: which service AI Studio uses, and your API key (kept in your Mac's Keychain).
-struct AISettingsView: View {
-    @AppStorage(AISettings.providerKey) private var providerName = AIProvider.gemini.rawValue
-    @State private var keyDraft = ""
-    @State private var hasKey = false
-    @State private var modelDraft = ""
-    @State private var saved = false
-
-    private var provider: AIProvider { AIProvider(rawValue: providerName) ?? .gemini }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text("Service").font(.system(size: 12, weight: .medium)).frame(width: 90, alignment: .leading)
-                Picker("", selection: $providerName) {
-                    ForEach(AIProvider.allCases) { Text($0.rawValue).tag($0.rawValue) }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .frame(width: 240)
-            }
-            HStack {
-                Text("API key").font(.system(size: 12, weight: .medium)).frame(width: 90, alignment: .leading)
-                SecureField(hasKey ? "Saved in your Keychain — paste a new key to replace it" : "Paste your API key", text: $keyDraft)
-                    .textFieldStyle(.roundedBorder)
-                Button("Save") {
-                    AISettings.setAPIKey(keyDraft, for: provider)
-                    keyDraft = ""
-                    refresh()
-                    saved = true
-                }
-                .disabled(keyDraft.trimmingCharacters(in: .whitespaces).isEmpty)
-            }
-            HStack(spacing: 10) {
-                Spacer().frame(width: 90)
-                if hasKey {
-                    Label(saved ? "Key saved" : "Key saved in Keychain", systemImage: "checkmark.seal.fill")
-                        .font(.system(size: 11)).foregroundColor(.green)
-                    Button("Remove Key") { AISettings.setAPIKey(nil, for: provider); refresh() }
-                        .controlSize(.small)
-                } else {
-                    Text("No key yet.").font(.system(size: 11)).foregroundColor(.rpSlate)
-                }
-                Button("Get a Key…") { NSWorkspace.shared.open(provider.keyPage) }.controlSize(.small)
-            }
-            Text(provider.keyHint)
-                .font(.system(size: 11)).foregroundColor(.rpSlate)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack {
-                Text("Model").font(.system(size: 12, weight: .medium)).frame(width: 90, alignment: .leading)
-                TextField(provider.defaultModel, text: $modelDraft, onCommit: saveModel)
-                    .textFieldStyle(.roundedBorder)
-                    .frame(width: 240)
-                Button("Default") { modelDraft = ""; saveModel() }.controlSize(.small)
-            }
-            Text("Leave the model as is unless the provider retires it or releases a better one.")
-                .font(.system(size: 11)).foregroundColor(.rpSlate)
-            Text("Photos you use in AI Studio are uploaded to \(provider.rawValue) to make the image, under their terms. Nothing is uploaded until you click Create, Edit or Try It On.")
-                .font(.system(size: 11)).foregroundColor(.rpSlate)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .onAppear(perform: refresh)
-        .onChange(of: providerName) { _ in saved = false; refresh() }
-        .onChange(of: modelDraft) { _ in saveModel() }
-    }
-
-    private func refresh() {
-        hasKey = AISettings.apiKey(for: provider) != nil
-        modelDraft = UserDefaults.standard.string(forKey: AISettings.modelKey(provider)) ?? ""
-    }
-
-    private func saveModel() {
-        UserDefaults.standard.set(modelDraft.trimmingCharacters(in: .whitespaces), forKey: AISettings.modelKey(provider))
     }
 }
